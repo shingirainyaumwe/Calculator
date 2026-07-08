@@ -4,6 +4,31 @@
              xmlns:local="clr-namespace:ShingiCalculator"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <Style x:Key="btnOperator" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="MainBorder" BorderBrush="#ccc" BorderThickness="2" CornerRadius="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border.Background>
+                                <SolidColorBrush x:Name="BgBrush" Color="#B2C8C800" />
+                            </Border.Background>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="MainBorder" Property="Background" Value="Yellow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
         <Style TargetType="TextBox">
             <Setter Property="FontSize" Value="32" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
@@ -25,7 +50,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="MainBorder" BorderBrush="#ccc" BorderThickness="2" CornerRadius="0">
+                        <Border x:Name="MainBorder" BorderBrush="#ccc" BorderThickness="2" CornerRadius="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Border.Background>
                                 <SolidColorBrush x:Name="BgBrush" Color="#FF252525" />

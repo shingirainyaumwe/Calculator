@@ -14,7 +14,7 @@
         MaxHeight="{Binding taskbarSafeHeight}"
         MaxWidth="{Binding taskbarSafeWidth}"
         WindowStartupLocation="CenterScreen">
-    
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="32"/>
@@ -25,11 +25,15 @@
 
         <Border BorderBrush="#444" BorderThickness="0,0,0,1">
             <Grid Grid.Row="0" Background="#FF101010" MouseDown="TitleBar_MouseDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="7*"/>
+                    <ColumnDefinition Width="10*"/>
+                </Grid.ColumnDefinitions>
                 <TextBlock Text="Shingi Calculator" Foreground="White"
                 VerticalAlignment="Center" Margin="12,0,0,0"
-                FontSize="13" />
+                FontSize="13" Grid.ColumnSpan="2" />
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Grid.Column="1" Margin="62,0,0,0">
                     <Button Style="{x:Null}" Content="&#xE921;" FontFamily="Segoe MDL2 Assets"
                 Width="46" Height="32" Background="Transparent"
                 Foreground="White" BorderThickness="0"
@@ -46,34 +50,34 @@
             </Grid>
         </Border>
 
-        <TextBox x:Name="Display"     Grid.Row="2"/>
+        <TextBox x:Name="Display" Grid.Row="2"/>
 
         <UniformGrid Grid.Row="3" Background="#1E1E1E" Margin="12,0,12,12"
-              Rows="6" Columns="4">
-            <Button Content="+/-" />
-            <Button Content="%" Click="FloatPoint_Click"/>
+              Rows="5" Columns="4">
+            <Button Content="%" Click="Percentage_Click"/>
             <Button Content="DEL" Click="Delete_Click"/>
             <Button Content="AC" Click="Clear_Click" />
+            <Button Content="/" Click="Operator_Click" Style="{StaticResource btnOperator}"/>
 
             <Button Content="7" Click="Number_Click"/>
             <Button Content="8" Click="Number_Click"/>
             <Button Content="9" Click="Number_Click"/>
-            <Button Content="/" Click="Operator_Click"/>
+            <Button Content="*" Click="Operator_Click" Style="{StaticResource btnOperator}"/>
 
             <Button Content="4" Click="Number_Click"/>
             <Button Content="5" Click="Number_Click"/>
             <Button Content="6" Click="Number_Click"/>
-            <Button Content="*" Click="Operator_Click"/>
+            <Button Content="-" Click="Operator_Click" Style="{StaticResource btnOperator}"/>
 
             <Button Content="1" Click="Number_Click"/>
             <Button Content="2" Click="Number_Click"/>
             <Button Content="3" Click="Number_Click"/>
-            <Button Content="-" Click="Operator_Click"/>
+            <Button Content="+" Click="Operator_Click" Style="{StaticResource btnOperator}"/>
 
+            <Button Content="+/-" Click="PlusMinus_Click"/>
             <Button Content="0" Click="Number_Click"/>
             <Button Content="." Click="Decimal_Click"/>
-            <Button Content="=" Click="Equals_Click"/>
-            <Button Content="+" Click="Operator_Click"/>
+            <Button Content="=" Click="Equals_Click" Style="{StaticResource btnOperator}"/>
         </UniformGrid>
 
     </Grid>

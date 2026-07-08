@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ShingiCalculator;
 
@@ -16,14 +17,17 @@ namespace ShingiCalculator;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private double firstNumber = 0;
-    private string operation = "";
-    private bool newEntry = true;
+    public double firstNumber = 0;
+    public string operation = "";
+    public bool newEntry = true;
+    public Button? button = null;
     public double taskbarSafeHeight { get; set; }
     public double taskbarSafeWidth { get; set; }
     public double taskbarSafeTop { get; set; }
     public double taskbarSafeLeft { get; set; }
     public bool winState = false;
+    public bool revertNum = false;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -51,8 +55,7 @@ public partial class MainWindow : Window
             Width = 340;
             Height = 520;
             winState = false;
-        }
-        else
+        } else
         {
             Top = taskbarSafeTop;
             Left = taskbarSafeLeft;
@@ -60,26 +63,31 @@ public partial class MainWindow : Window
             Width = SystemParameters.WorkArea.Width;
             Background = new SolidColorBrush(Color.FromRgb(30, 30, 30));
             winState = true;
-            //WindowState = WindowState.Maximized;
         }
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) =>
         Close();
 
-    // Number buttons
     private void Number_Click(object sender, RoutedEventArgs e)
     {
-        Button button = (Button)sender;
+        button = (Button)sender;
 
         if (Display.Text == "0" || newEntry)
         {
             Display.Text = button.Content.ToString();
             newEntry = false;
-        }
-        else
+        } else
         {
-            Display.Text += button.Content.ToString();
+            if (revertNum)
+            {
+                Display.Text += button.Content.ToString();
+                Display.Text = Display.Text.Replace("(", "").Replace("-", "").Replace(")", "");
+                Display.Text = "(-" + Display.Text + ")";
+            } else
+            {
+                Display.Text += button.Content.ToString();
+            }
         }
     }
 
@@ -90,19 +98,24 @@ public partial class MainWindow : Window
         {
             Display.Text = "0.";
             newEntry = false;
-        }
-        else if (!Display.Text.Contains("."))
+        } else if (!Display.Text.Contains("."))
         {
             Display.Text += ".";
         }
     }
 
-    // Operator buttons
     private void Operator_Click(object sender, RoutedEventArgs e)
     {
-        Button button = (Button)sender;
+        button = (Button)sender;
+        
+        if (revertNum == true)
+        {
+            firstNumber = Convert.ToDouble(Display.Text.Replace("(", "").Replace(")", ""));
+        } else
+        {
+            firstNumber = Convert.ToDouble(Display.Text);
+        }
 
-        firstNumber = Convert.ToDouble(Display.Text);
         operation = button.Content.ToString();
         newEntry = true;
     }
@@ -110,50 +123,34 @@ public partial class MainWindow : Window
     // Equals
     private void Equals_Click(object sender, RoutedEventArgs e)
     {
-        double secondNumber = Convert.ToDouble(Display.Text);
-        //double result = 0;
+        double secondNumber = 0;
+        if (revertNum == true)
+        {
+            secondNumber = Convert.ToDouble(Display.Text.Replace("(", "").Replace(")", ""));
+        } else
+        {
+            secondNumber = Convert.ToDouble(Display.Text);
+        }
+
+        // double result = 0;
 
         double? result = operation switch
         {
-            "+" => firstNumber +secondNumber,
-            "-" => firstNumber -secondNumber,
-            "*" => firstNumber *secondNumber,
-            "/" =>secondNumber != 0 ? firstNumber /secondNumber : null,
+            "+" => firstNumber + secondNumber,
+            "-" => firstNumber - secondNumber,
+            "*" => firstNumber * secondNumber,
+            "/" => secondNumber != 0 ? firstNumber / secondNumber : null,
             _ => null
         };
 
-        //switch (operation)
-        //{
-        //    case "+":
-        //        result = firstNumber + secondNumber;
-        //        break;
-
-        //    case "-":
-        //        result = firstNumber - secondNumber;
-        //        break;
-
-        //    case "*":
-        //        result = firstNumber * secondNumber;
-        //        break;
-
-        //    case "/":
-        //        if (secondNumber != 0)
-        //            result = firstNumber / secondNumber;
-        //        else
-        //        {
-        //            MessageBox.Show("Cannot divide by zero.");
-        //            return;
-        //        }
-        //        break;
-        //}
-
         Display.Text = result.ToString();
         newEntry = true;
+        revertNum = false;
     }
 
-    // Clear
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
+        // Clears 
         Display.Text = "0";
         firstNumber = 0;
         operation = "";
@@ -162,7 +159,7 @@ public partial class MainWindow : Window
 
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
-        //Remove last character from display
+        // Remove last character from display
         if (!string.IsNullOrEmpty(Display.Text) && Display.Text.Length > 1) {
             Display.Text = Display.Text.Substring(0, Display.Text.Length - 1);
         } else
@@ -171,17 +168,38 @@ public partial class MainWindow : Window
         }
     }
 
-    private void FloatPoint_Click(object sender, RoutedEventArgs e)
+    private void Percentage_Click(object sender, RoutedEventArgs e)
     {
-        // Only add a decimal point if there isn't one already in the current number
-        if (!Display.Text.Contains("."))
-        {
-            Display.Text += ".";
-        }
+        // Converts whole number to a fraction
+        Display.Text = "0." + Display.Text;
     }
 
     private void PlusMinus_Click(object sender, RoutedEventArgs e)
     {
-        // Work in progress
+        if (!string.IsNullOrEmpty(Display.Text))
+        {
+
+            string firstNum = firstNumber.ToString();
+            if (!string.IsNullOrEmpty(firstNum) && !firstNum.Contains("-"))
+            {
+                firstNumber = Convert.ToDouble("-" + firstNum);
+            }
+            else
+            {
+                firstNum.Replace("-", "");
+                firstNumber = Convert.ToDouble(firstNum);
+            }
+
+            if (revertNum && Display.Text.Length > 2)
+            {
+                Display.Text = Display.Text.Substring(2, Display.Text.Length - 3);
+                revertNum = false;
+            }
+            else
+            {
+                Display.Text = "(-" + Display.Text.Substring(0) + ")";
+                revertNum = true;
+            }
+        }
     }
 }
